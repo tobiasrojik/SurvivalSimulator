@@ -27,7 +27,7 @@ Základ ze studentského projektu: hlavní nabídka, herní cyklus, stavy hráč
 - Neproveditelné akce již neukončí den; uživatel může zvolit jinou.
 
 ### Etapa 3 – dokončení a dokumentace
-README, algoritmizace, diagram, příručka a testovací scénáře. Před odevzdáním je nutné ověřit kompilaci a zachytit požadované screenshoty z reálného běhu.
+README, algoritmizace, diagram, příručka a testovací scénáře. Aktualizovaná hra byla spuštěna uživatelem a její průběh je doložen screenshoty níže.
 
 ## 3. Algoritmizace
 
@@ -131,7 +131,7 @@ dotnet run
 
 ## 5. Testování a ukázky
 
-**Testovací scénáře k ručnímu ověření, nikoliv již provedené testy:**
+**Testovací scénáře:** Platná nabídka, vstup mimo rozsah a prohra jsou doloženy screenshoty; ostatní scénáře zůstávají k ověření.
 
 | Scénář | Postup | Očekávaný výsledek |
 |---|---|---|
@@ -143,14 +143,30 @@ dotnet run
 | Výhra | Přežít všech 30 dní | Vítězná hláška a statistiky |
 | Prohra | Nechat zdraví klesnout na 0 | Prohra a statistiky |
 
-### Screenshoty – nutno doplnit z reálného spuštění
-- **Obrázek 1:** hlavní menu, volba nové hry.
-- **Obrázek 2:** stav hráče, inventář a seznam aktivit.
-- **Obrázek 3:** ukázka náhodného počasí a události.
-- **Obrázek 4:** neplatný vstup (`abc` nebo `99`) a ošetření.
-- **Obrázek 5:** konečné statistiky a nabídka nové hry.
+### Screenshoty z reálného spuštění
 
-Screenshoty není vhodné nahrazovat vymyšlenými výstupy; do Wiki vložte skutečné obrázky z konzole.
+**1. Hlavní nabídka**
+
+![Hlavní nabídka](https://raw.githubusercontent.com/tobiasrojik/SurvivalSimulator/main/01-menu.png)
+
+**2. První herní den – stav hráče, inventář a osm aktivit**
+
+![Herní den](https://raw.githubusercontent.com/tobiasrojik/SurvivalSimulator/main/02-herni-den.png)
+
+**3. Počasí a náhodná událost**
+
+![Náhodná událost](https://raw.githubusercontent.com/tobiasrojik/SurvivalSimulator/main/03-nahodna-udalost.png)
+
+**4. Ošetření neplatného vstupu – číslo 99 mimo rozsah 1–8**
+
+![Chybný vstup](https://raw.githubusercontent.com/tobiasrojik/SurvivalSimulator/main/04-chybny-vstup.png)
+
+**5. Konec hry – prohra po 18 dnech a závěrečné statistiky**
+
+![Konec hry](https://raw.githubusercontent.com/tobiasrojik/SurvivalSimulator/main/05-konec-hry.png)
+
+Screenshoty dokládají skutečné spuštění aktualizované hry, běžný průběh, zachycení vstupu mimo rozsah a ukončení hry při nulovém zdraví. Ostatní testovací scénáře nejsou těmito snímky ověřeny.
+
 
 ## 6. Závěr
 Projekt ukazuje práci s C# větvením, cykly, poli, generátorem náhodných čísel, validací vstupů, metodami a konzolovým rozhraním. Etapy jsou zaznamenány historií commitů repozitáře.
