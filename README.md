@@ -17,7 +17,7 @@ Hru ovládáte zadáním čísla z nabídky a klávesou Enter.
 ## Pravidla
 - Hra trvá nejvýše 30 dní. Zdraví na nule znamená prohru.
 - Každý den se provede jedna úspěšně zvolená činnost.
-- Nabídka: hledání jídla, hledání vody, sbírání dřeva, stavba přístřešku, odpočinek, lov, rozdělání ohně.
+- Nabídka: hledání jídla, hledání vody, sbírání dřeva, stavba přístřešku, odpočinek, lov, rozdělání ohně a léčení.
 - Pokud hráč nemá potřebné suroviny nebo energii, může zkusit jinou akci bez ztráty dne.
 - Náhodné události a počasí mohou ovlivnit zdraví, zásoby či energii.
 - Jídlo a voda se na konci dne automaticky spotřebují, pokud jsou dostupné.
@@ -39,3 +39,10 @@ Podrobný text připravený pro GitHub Wiki najdete v souboru [WIKI.md](WIKI.md)
 
 ## Stav ověření
 Kód byl zkontrolován na úrovni zdrojového textu, ale nebyl v tomto prostředí spuštěn přes .NET. Před odevzdáním proveďte `dotnet build`, `dotnet run` a doplňte skutečné screenshoty konzole na Wiki.
+
+## Finální vyvážení (etapa 3)
+- Volba 8: léčení obnoví až 25 zdraví za 2 jídla, 1 vodu a 10 energie, pouze pokud zdraví není plné.
+- Odpočinek v přístřešku obnoví navíc až 5 zdraví.
+- Náhodná událost nastává s pravděpodobností 50 %, počasí každý den.
+- Aktuální den se vypisuje také u volby činnosti; konečný výsledek a počet dokončených dní jsou i pod statistikami.
+- Test léčení: při sníženém zdraví a dostatku zásob zvolit 8 a ověřit obnovu zdraví a odečtení zásob. Následné počasí a spotřeba zásob mohou stav dále změnit.
