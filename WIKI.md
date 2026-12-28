@@ -5,7 +5,7 @@
 ## 1. Popis problému a zadání
 
 ### Cíl
-Vytvořit textovou survival hru, ve které se hráč snaží přežít **30 dní v divočině**. Musí spravovat zdraví, hlad, žízeň, energii a zásoby. Každý den zvolí jednu aktivitu. Hru ztěžují náhodné události a počasí.
+Vytvořit textovou survival hru, ve které se hráč snaží přežít **30 dní v divočině**. Musí spravovat zdraví, hlad, žízeň, energii a zásoby. Každý den zvolí jednu aktivitu. Náhodná událost nastává s pravděpodobností 50 %. Hru ztěžují náhodné události a počasí.
 
 ### Omezení
 - Jedna dokončená aktivita za den.
@@ -35,7 +35,7 @@ README, algoritmizace, diagram, příručka a testovací scénáře. Před odevz
 - `int den, zdravi, hlad, zizen, energie` – stav hráče.
 - `int drevo, jidlo, voda` – inventář.
 - `bool pristres, ohen` – trvalá ochrana přístřešku a aktuální existence ohně.
-- `int[] statistiky` – počet úspěšně provedených akcí (sedm typů).
+- `int[] statistiky` – počet úspěšně provedených akcí (osm typů).
 - `string[,] udalosti` – dvourozměrné pole: název a popis pěti událostí.
 - `string[] pocasi` – seznam čtyř typů počasí.
 - `Random nahoda` – generuje náhodný počet zásob, událost, počasí a výsledek lovu.
@@ -45,7 +45,7 @@ README, algoritmizace, diagram, příručka a testovací scénáře. Před odevz
 2. U nové hry se nastaví počáteční zdraví, energie, zásoby a počítadla.
 3. Dokud den nepřesáhne 30 a hráč má zdraví nad nulou, zobrazí se stav a nabídka.
 4. Vybraná akce ověří potřebnou energii a zásoby. Při nesplnění se nabídka opakuje.
-5. Po úspěšné akci program náhodně vybere počasí a událost.
+5. Po provedené akci program náhodně vybere počasí a s pravděpodobností 50 % událost.
 6. Proběhne spotřeba dřeva v ohni, jídla a vody. Následuje změna hladu, žízně a případně zdraví.
 7. Program omezí hodnoty na interval 0–100 a přejde na další den.
 8. Nakonec se vypíše vítězství/prohra a statistiky. Uživatel může hrát znovu.
@@ -64,7 +64,7 @@ flowchart TD
     G -- Ne --> F
     G -- Ano --> H[Úprava zásob a energie]
     H --> I[Náhodné počasí]
-    I --> J[Náhodná událost]
+    I --> J[Náhodná událost s 50% šancí]
     J --> K[Oheň a spotřeba zásob]
     K --> L[Hlad, žízeň, zdraví]
     L --> M[Další den]
@@ -111,7 +111,7 @@ dotnet run
 ```
 ### Ovládání
 1. V hlavní nabídce stiskněte 1 (nová hra), 2 (pravidla), nebo 3 (konec).
-2. V každém dni zvolte jednu z aktivit 1–7.
+2. V každém dni zvolte jednu z aktivit 1–8.
 3. Sledujte zdraví, hlad, žízeň, energii, dřevo, jídlo a vodu.
 4. Po události a spotřebě zásob potvrďte pokračování Enterem.
 5. Hra končí po 30 dnech nebo při smrti hráče; výsledkem jsou souhrnné statistiky.
@@ -124,7 +124,8 @@ dotnet run
 | Hledat vodu | 10 energie | 1–3 vody |
 | Sbírat dřevo | 15 energie | 1–3 dřeva |
 | Postavit přístřešek | 5 dřeva, 20 energie | Chrání proti některým událostem a počasí |
-| Odpočívat | – | +25 energie, nejvýše 100 |
+| Odpočívat | – | +25 energie, v přístřešku také +5 zdraví |
+| Léčit se | 2 jídla, 1 voda, 10 energie | +25 zdraví, nejvýše 100 |
 | Lovit | 25 energie | 60 % šance získat 4 jídla |
 | Rozdělat oheň | 3 dřeva, 10 energie | Ochrana proti chladu, spotřeba dalšího dřeva |
 
@@ -153,3 +154,10 @@ Screenshoty není vhodné nahrazovat vymyšlenými výstupy; do Wiki vložte sku
 
 ## 6. Závěr
 Projekt ukazuje práci s C# větvením, cykly, poli, generátorem náhodných čísel, validací vstupů, metodami a konzolovým rozhraním. Etapy jsou zaznamenány historií commitů repozitáře.
+
+## Finální vyvážení (etapa 3)
+- Volba 8: léčení obnoví až 25 zdraví za 2 jídla, 1 vodu a 10 energie, pouze pokud zdraví není plné.
+- Odpočinek v přístřešku obnoví navíc až 5 zdraví.
+- Náhodná událost nastává s pravděpodobností 50 %, počasí každý den.
+- Aktuální den se vypisuje také u volby činnosti; konečný výsledek a počet dokončených dní jsou i pod statistikami.
+- Test léčení: při sníženém zdraví a dostatku zásob zvolit 8 a ověřit obnovu zdraví a odečtení zásob. Následné počasí a spotřeba zásob mohou stav dále změnit.
