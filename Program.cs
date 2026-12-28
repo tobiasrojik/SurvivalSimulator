@@ -31,8 +31,10 @@ while (again.ToLower() == "a")
         int den = 1, zdravi = 100, hlad = 20, zizen = 20, energie = 80;
         int drevo = 2, jidlo = 3, voda = 3;
         bool pristres = false;
+        bool ohen = false; // Ohen chrani pred zimou, ale spotrebovava drevo
         // Poradi: jidlo, voda, drevo, pristres, odpocinek
-        int[] statistiky = new int[5];
+        int[] statistiky = new int[7];
+        string[] pocasi = { "Slunecno", "Dest", "Vitr", "Mraz" };
         string[,] udalosti = new string[5, 2]
         {
             { "Opusteny batoh", "Nasel jsi 2 jidla." },
@@ -47,10 +49,13 @@ while (again.ToLower() == "a")
         {
             Console.Clear();
             VypisStav(den, zdravi, hlad, zizen, energie, drevo, jidlo, voda, pristres);
+            Console.WriteLine("Ohen: " + (ohen ? "Hori" : "Nehori"));
             Console.WriteLine("1. Hledat jidlo\n2. Hledat vodu\n3. Sbirat drevo");
             Console.WriteLine("4. Postavit pristres\n5. Odpocivat");
+            Console.WriteLine("6. Lovit zvirata\n7. Rozdelat ohen");
             Console.Write("Vyber cinnost: ");
-            int cinnost = NactiVolbu(1, 5);
+            int cinnost = NactiVolbu(1, 7);
+            bool platnaAkce = true;
             if (cinnost == 1)
             {
                 if (energie >= 15)
@@ -61,7 +66,7 @@ while (again.ToLower() == "a")
                     statistiky[0]++;
                     Console.WriteLine("Nasel jsi " + zisk + " jidla.");
                 }
-                else Console.WriteLine("Nemas dost energie.");
+                else { Console.WriteLine("Nemas dost energie."); platnaAkce = false; }
             }
             else if (cinnost == 2)
             {
@@ -73,7 +78,7 @@ while (again.ToLower() == "a")
                     statistiky[1]++;
                     Console.WriteLine("Nasel jsi " + zisk + " vody.");
                 }
-                else Console.WriteLine("Nemas dost energie.");
+                else { Console.WriteLine("Nemas dost energie."); platnaAkce = false; }
             }
             else if (cinnost == 3)
             {
@@ -85,11 +90,11 @@ while (again.ToLower() == "a")
                     statistiky[2]++;
                     Console.WriteLine("Nasel jsi " + zisk + " dreva.");
                 }
-                else Console.WriteLine("Nemas dost energie.");
+                else { Console.WriteLine("Nemas dost energie."); platnaAkce = false; }
             }
             else if (cinnost == 4)
             {
-                if (pristres) Console.WriteLine("Pristres uz mas.");
+                if (pristres) { Console.WriteLine("Pristres uz mas."); platnaAkce = false; }
                 else if (drevo >= 5 && energie >= 20)
                 {
                     drevo -= 5;
@@ -98,13 +103,80 @@ while (again.ToLower() == "a")
                     statistiky[3]++;
                     Console.WriteLine("Postavil jsi pristres.");
                 }
-                else Console.WriteLine("Potrebujes 5 dreva a 20 energie.");
+                else { Console.WriteLine("Potrebujes 5 dreva a 20 energie."); platnaAkce = false; }
             }
-            else
+            else if (cinnost == 5)
             {
                 energie = Math.Min(100, energie + 25);
                 statistiky[4]++;
                 Console.WriteLine("Odpocinul sis.");
+            }
+            else if (cinnost == 6)
+            {
+                if (energie < 25)
+                {
+                    Console.WriteLine("Na lov potrebujes 25 energie.");
+                    platnaAkce = false;
+                }
+                else
+                {
+                    energie -= 25;
+                    statistiky[5]++;
+                    if (nahoda.Next(0, 100) < 60)
+                    {
+                        jidlo += 4;
+                        Console.WriteLine("Uspesny lov! Ziskal jsi 4 jidla.");
+                    }
+                    else Console.WriteLine("Lov se nepovedl. Spotreboval jsi energii.");
+                }
+            }
+            else if (cinnost == 7)
+            {
+                if (ohen)
+                {
+                    Console.WriteLine("Ohen uz hori.");
+                    platnaAkce = false;
+                }
+                else if (drevo < 3 || energie < 10)
+                {
+                    Console.WriteLine("Na ohen potrebujes 3 dreva a 10 energie.");
+                    platnaAkce = false;
+                }
+                else
+                {
+                    drevo -= 3;
+                    energie -= 10;
+                    ohen = true;
+                    statistiky[6]++;
+                    Console.WriteLine("Rozdelal jsi ohen.");
+                }
+            }
+
+            // Neplatna cinnost den nespotrebuje.
+            if (!platnaAkce)
+            {
+                Console.WriteLine("Stiskni Enter a zvol jinou cinnost.");
+                Console.ReadLine();
+                continue;
+            }
+
+            // Etapa 2: pocasi se meni kazdy den.
+            int indexPocasi = nahoda.Next(0, pocasi.Length);
+            Console.WriteLine("POCASI: " + pocasi[indexPocasi]);
+            if (indexPocasi == 1) // Dest
+            {
+                zizen = Math.Max(0, zizen - 10);
+                if (!pristres) energie = Math.Max(0, energie - 5);
+            }
+            else if (indexPocasi == 2 && !pristres) // Vitr
+            {
+                energie = Math.Max(0, energie - 10);
+                Console.WriteLine("Silny vitr te unavil.");
+            }
+            else if (indexPocasi == 3 && !pristres && !ohen) // Mraz
+            {
+                zdravi -= 12;
+                Console.WriteLine("Mrzne! Bez ohne a pristresku ztracis 12 zdravi.");
             }
 
             int cislo = nahoda.Next(0, 5);
@@ -116,7 +188,14 @@ while (again.ToLower() == "a")
             if (cislo == 1) zdravi -= 10;
             if (cislo == 2) energie = Math.Min(100, energie + 10);
             if (cislo == 3) voda += 2;
-            if (cislo == 4 && !pristres) zdravi -= 10;
+            if (cislo == 4 && !pristres && !ohen) zdravi -= 10;
+
+            // Ohen v noci potrebuje palivo, jinak zhasne.
+            if (ohen)
+            {
+                if (drevo > 0) { drevo--; Console.WriteLine("Ohen spotreboval 1 drevo."); }
+                else { ohen = false; Console.WriteLine("Ohen zhasl - doslo drevo."); }
+            }
 
             hlad += 15;
             zizen += 20;
@@ -143,7 +222,8 @@ while (again.ToLower() == "a")
         Console.WriteLine("KONECNE STATISTIKY");
         Console.WriteLine($"Zdravi: {zdravi}; Hlad: {hlad}; Zizen: {zizen}; Energie: {energie}");
         Console.WriteLine($"Drevo: {drevo}; Jidlo: {jidlo}; Voda: {voda}");
-        string[] nazvy = { "Jidlo", "Voda", "Drevo", "Pristres", "Odpocinek" };
+        Console.WriteLine("Pristres: " + (pristres ? "Ano" : "Ne") + "; Ohen: " + (ohen ? "Hori" : "Nehori"));
+        string[] nazvy = { "Jidlo", "Voda", "Drevo", "Pristres", "Odpocinek", "Lov", "Ohen" };
         for (int i = 0; i < statistiky.Length; i++)
             Console.WriteLine($"{nazvy[i]}: {statistiky[i]}");
         Console.Write("Pro novou hru zadej a: ");
